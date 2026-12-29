@@ -4,13 +4,19 @@ The importer uses Hangar's Hugging Face-compatible API. It needs no Docker socke
 
 ## Image selection
 
-The [GitHub Actions workflow](../.github/workflows/test.yml) tests Linux AMD64 and ARM64 before publishing to `ghcr.io/lludlow/hangar-civitai`. Pull requests only run tests.
+The [GitHub Actions workflow](../.github/workflows/test.yml) tests Linux AMD64 and ARM64 before publishing to `ghcr.io/lludlow/hangar-civitai`. Pull requests run Python tests without building images. Merges and tag pushes do not start Docker builds.
 
-- `latest` follows successful builds of `main`.
+- `latest` tracks the most recently published stable GitHub Release.
 - `sha-<full Git commit SHA>` identifies a published commit.
-- Git tags beginning with `v` publish the same image tag without moving `latest`.
+- Publishing a GitHub Release triggers the build and publishes its version tag. Prereleases leave `latest` unchanged.
 
 To pin a build, set `IMPORTER_IMAGE` in `.env` to a full image reference, such as `ghcr.io/lludlow/hangar-civitai@sha256:<index-digest>`. For a local build from the checkout, set `IMPORTER_IMAGE=hangar-civitai:local` and run `docker compose up -d --build --pull never`.
+
+## Stable releases
+
+After publishing the image, the workflow attaches deployment files to the [GitHub Release](https://github.com/lludlow/hangar-civitai/releases). The attached Compose file has no local build context and uses the published digest directly. The `IMPORTER_IMAGE` setting applies only to the repository checkout.
+
+To upgrade a release install, back up the old Compose file, check the new release notes and verify the downloaded assets in a temporary directory. Replace only `compose.yaml` in your original project directory, keep your existing `.env` and run `docker compose up -d`. Keeping the same project name preserves the named volumes.
 
 ## Configuration
 
@@ -82,7 +88,7 @@ The importer maps model URLs to the canonical HTTPS APIs. Numeric IDs use civita
 
 The shared-key setting sends one credential to both APIs. For different permissions, uncheck it and configure the sites separately. Test connection checks account access with a key or public model access without one. Saving validates changed credentials. Keys are excluded from redirect requests. Model availability still depends on account permissions.
 
-## Maintenance
+## Maintenance for a Git checkout
 
 ```sh
 git pull --ff-only

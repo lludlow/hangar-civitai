@@ -1,17 +1,27 @@
 name: Container tests and publishing
 
 on:
-  push:
-    branches: ['**']
-    tags: ['v*']
+  release:
+    types: [published]
   pull_request:
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  pull-request-tests:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    container: python:3.12-slim
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pip install -r requirements.txt
+      - run: python -m unittest -v
+
   test:
+    if: github.event_name == 'release'
     strategy:
       matrix:
         runner: [ubuntu-latest, ubuntu-24.04-arm]
@@ -25,7 +35,9 @@ jobs:
 
   publish:
     needs: test
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    if: github.event_name == 'release'
     runs-on: ubuntu-latest
     concurrency:
       group: ghcr-${{ github.ref }}
@@ -52,13 +64,14 @@ jobs:
           images: ghcr.io/${{ github.repository }}
           flavor: latest=false
           tags: |
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=latest,enable=${{ !github.event.release.prerelease }}
             type=sha,format=long
             type=ref,event=tag
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.licenses=Apache-2.0
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           platforms: linux/amd64,linux/arm64
@@ -67,3 +80,24 @@ jobs:
           push: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  assets:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Attach pinned Compose files to the published release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DIGEST: ${{ needs.publish.outputs.digest }}
+        run: |
+          set -euo pipefail
+          python3 .github/release-assets.py "$GITHUB_REPOSITORY" "$DIGEST"
+          (cd dist && sha256sum -c SHA256SUMS)
+          HANGAR_NAMESPACE=example HANGAR_TOKEN=fixture IMPORTER_PASSWORD=fixture \
+            docker compose --env-file dist/env.example -f dist/compose.yaml config -q
+          gh release upload "$GITHUB_REF_NAME" dist/compose.yaml dist/env.example dist/SHA256SUMS --clobber

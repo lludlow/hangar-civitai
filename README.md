@@ -4,6 +4,10 @@ Archive [Civitai](https://civitai.com) models in your own [Hangar](https://githu
 
 Runs as a single Docker container alongside an existing Hangar server. No Unraid, GPU, ComfyUI installation or direct access to Hangar storage required.
 
+## Stable release
+
+Download the [latest GitHub Release](https://github.com/lludlow/hangar-civitai/releases/latest) for a standalone Compose file pinned to the tested image digest, a configuration template and checksums. Follow the release notes to install without cloning the repository.
+
 ## Docker image
 
 [GitHub Container Registry](https://github.com/lludlow/hangar-civitai/pkgs/container/hangar-civitai) hosts a multi-platform image for Linux AMD64 and ARM64. Docker selects the matching architecture.
@@ -12,7 +16,7 @@ Runs as a single Docker container alongside an existing Hangar server. No Unraid
 docker pull ghcr.io/lludlow/hangar-civitai:latest
 ```
 
-Compose uses this image by default. For a local build, see [deployment options](docs/deployment.md#image-selection).
+Compose uses this image by default. Only a published GitHub Release triggers a Docker build. The `latest` tag follows stable releases. For a local build, see [deployment options](docs/deployment.md#image-selection).
 
 ## What gets archived
 
@@ -37,7 +41,7 @@ your-namespace/12345-example-model
 - Retry failed jobs and resume partial downloads when the remote server supports byte ranges. The SQLite queue survives restarts.
 - Keep Civitai and Civitai Red credentials separate or use a shared key. Public downloads work without a Civitai key.
 
-## Quick start
+## Quick start from the main branch
 
 You need Docker with Compose v2 or newer and a running Hangar server. Tested against Hangar 1.4.2. In Hangar, open **Settings → Tokens** and create a **write** token for a user who can create private repositories in your chosen namespace.
 

@@ -14,3 +14,4 @@ DEBUG.md
 .DS_Store
 ._*
 compose.override.yaml
+dist/
