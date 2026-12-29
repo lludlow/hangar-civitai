@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Civitai importer · Hangar</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #101416;
+      color: #eef2f3;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+      --line: #30383b;
+      --mint: #8de2c2;
+      --muted: #a3b0b6;
+    }
+    main,
+    header {
+      width: min(100% - 36px, 960px);
+      margin: auto;
+    }
+    header,
+    .row,
+    nav,
+    .job {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    header {
+      height: 80px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      font-weight: 650;
+      font-size: 17px;
+      letter-spacing: -0.4px;
+    }
+    header svg {
+      color: var(--mint);
+    }
+    a {
+      color: var(--mint);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    header a,
+    .right {
+      margin-left: auto;
+    }
+    main {
+      padding: 48px 0;
+    }
+    h1 {
+      font-size: clamp(30px, 5vw, 44px);
+      letter-spacing: -1.5px;
+      margin: 0 0 6px;
+      line-height: 1.2;
+    }
+    p,
+    small,
+    .muted {
+      color: var(--muted);
+      margin: 0;
+    }
+    small {
+      font-size: 13px;
+    }
+    section {
+      background: #191f22;
+      border: 1px solid var(--line);
+      padding: 24px;
+      border-radius: 16px;
+      margin: 26px 0;
+    }
+    textarea,
+    input[type="password"] {
+      font: inherit;
+      color: inherit;
+      resize: vertical;
+      background: #101416;
+      border: 1px solid #405057;
+      border-radius: 9px;
+      width: 100%;
+      min-height: 76px;
+      padding: 13px;
+      margin: 10px 0;
+    }
+    input[type="password"] {
+      min-height: 44px;
+    }
+    #settingsPage {
+      max-width: 760px;
+      margin: auto;
+    }
+    #settingsPage label {
+      display: block;
+      margin-top: 16px;
+    }
+    #settingsPage .result {
+      color: var(--mint);
+      font-size: 14px;
+    }
+    #settingsPage .warning {
+      color: #f6be97;
+    }
+    #settingsPage .row {
+      margin-top: 16px;
+    }
+    #settingsPage fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0;
+      min-width: 0;
+    }
+    #settingsPage .job {
+      justify-content: space-between;
+    }
+    header a + a {
+      margin-left: 0;
+    }
+    @media (max-width: 600px) {
+      header a:last-child {
+        display: none;
+      }
+    }
+    textarea:focus,
+    input[type="password"]:focus {
+      outline: 2px solid var(--mint);
+    }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+      background: var(--mint);
+      color: #122e27;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 18px;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+    button:hover {
+      filter: brightness(1.12);
+    }
+    nav {
+      gap: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    nav button,
+    .quiet {
+      background: none;
+      color: var(--muted);
+      padding: 12px 0;
+      border-radius: 0;
+    }
+    nav button.active {
+      border-bottom: 2px solid var(--mint);
+      color: var(--mint);
+    }
+    .job,
+    label.version {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .grow {
+      flex: 1;
+      min-width: 140px;
+      overflow-wrap: anywhere;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      background: #263b35;
+      color: var(--mint);
+      border-radius: 6px;
+    }
+    .failed,
+    #error {
+      color: #ffb29b;
+    }
+    .failed {
+      background: #422e28;
+    }
+    .queued,
+    .running {
+      background: #263645;
+      color: #9fd4ff;
+    }
+    input {
+      accent-color: var(--mint);
+    }
+    h2 {
+      font-size: 21px;
+      letter-spacing: -0.5px;
+      margin: 0;
+    }
+    details {
+      margin-top: 12px;
+      overflow-wrap: anywhere;
+      color: var(--muted);
+    }
+    summary {
+      cursor: pointer;
+    }
+    #error {
+      margin: 14px 0;
+    }
+    footer {
+      margin: 30px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .empty {
+      padding: 30px 0;
+    }
+    .version {
+      cursor: pointer;
+    }
+    #login {
+      line-height: 2;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 550px) {
+      section {
+        padding: 16px;
+      }
+      main {
+        padding-top: 32px;
+      }
+      .row,
+      .job {
+        gap: 10px;
+      }
+      header {
+        gap: 9px;
+      }
+      header a {
+        font-size: 13px;
+      }
+      .job .grow {
+        min-width: 65%;
+      }
+    }
+  </style>
+  <header>
+    <svg
+      viewBox="0 0 32 32"
+      width="32"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.3"
+      stroke-linejoin="round"
+    >
+      <path d="M3 27V10l13-6 13 6v17H3Zm5 0V14h16v13M8 19h16M8 23h16" /></svg
+    ><span class="brand">Hangar <span class="muted">/ Civitai</span></span
+    ><a id="switchPage" href="/settings">Settings</a
+    ><a href="{{ public_url }}" target="_blank" rel="noopener"
+      >Open Hangar ↗</a
+    >
+  </header>
+  <main>
+    <div id="intro">
+      <h1>Import from Civitai</h1>
+      <p>
+        Archive model versions, verified weights and previews in private Hangar
+        repositories.
+      </p>
+    </div>
+    <section id="login" hidden>
+      <h2>Sign in to continue</h2>
+      <a
+        target="_blank"
+        rel="noopener"
+        href="{{ public_url }}/auth/login"
+        >Sign in to Hangar ↗</a
+      >
+      in this browser, then return here.
+    </section>
+    <div id="workspace" hidden>
+      <div id="settingsPage" hidden>
+        <h1>Connection settings</h1>
+        <p>Manage Civitai access for all imports.</p>
+        <section>
+          <h2>API keys</h2>
+          <p>
+            Generate a key in
+            <a
+              href="https://civitai.com/user/account"
+              target="_blank"
+              rel="noreferrer"
+              >Civitai account settings ↗</a
+            >. Use HTTPS outside localhost. Keys are stored in the importer’s private volume.
+          </p>
+          <fieldset id="fields" disabled>
+            <label
+              ><input type="checkbox" id="shared" /> Use the same key for both
+              APIs</label
+            >
+            <label for="mainKey" id="mainLabel">Civitai API key</label>
+            <input
+              id="mainKey"
+              type="password"
+              autocomplete="off"
+              maxlength="512"
+              spellcheck="false"
+            />
+            <label id="mainRemove" hidden
+              ><input id="mainClear" type="checkbox" /> Remove saved key</label
+            >
+            <div id="redFields" hidden>
+              <label for="redKey">Civitai Red API key</label>
+              <input
+                id="redKey"
+                type="password"
+                autocomplete="off"
+                maxlength="512"
+                spellcheck="false"
+              />
+              <label id="redRemove" hidden
+                ><input id="redClear" type="checkbox" /> Remove Red key</label
+              >
+            </div>
+            <div class="row">
+              <button id="test" class="quiet">Test connection</button
+              ><button class="right" id="save">Save settings</button>
+            </div>
+          </fieldset>
+          <p id="feedback" role="status"></p>
+        </section>
+        <section>
+          <h2>Site access</h2>
+          <div class="job">
+            <div>
+              <strong>civitai.com</strong><br /><small
+                >Civitai · Green · civit.ai · civitai.tech</small
+              >
+            </div>
+            <span class="result" id="mainResult"></span>
+          </div>
+          <div class="job">
+            <div>
+              <strong>civitai.red</strong><br /><small
+                >Red · Blue · civit.red · civitaired.com</small
+              >
+            </div>
+            <span class="result" id="redResult"></span>
+          </div>
+          <p style="margin-top: 18px">
+            Testing checks each API without saving. Blank fields keep saved
+            keys. With separate keys, leave an unconfigured site blank for
+            public access.
+          </p>
+        </section>
+      </div>
+      <div id="importPage">
+        <section>
+          <label for="source"
+            >Civitai model URLs (Green, Blue or Red) or numeric IDs</label
+          ><textarea
+            id="source"
+            rows="2"
+            placeholder="https://civitai.com/models/7808"
+          ></textarea>
+          <div class="row">
+            <small>One model per line · Up to 20 at a time</small
+            ><button class="right" id="lookup">Review versions →</button>
+          </div>
+        </section>
+        <div id="review"></div>
+        <div id="actions" hidden>
+          <div class="row">
+            <label
+              ><input type="checkbox" id="images" checked /> Include preview
+              images and generation details</label
+            ><button id="start" class="right">Import selected</button>
+          </div>
+        </div>
+        <div id="error" role="alert"></div>
+        <nav>
+          <button data-tab="all" class="active">Activity</button
+          ><button data-tab="queue">Queue</button
+          ><button data-tab="done">Library</button>
+        </nav>
+        <div id="jobs"></div>
+        <footer id="status"></footer>
+      </div>
+    </div>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const settingsPage = location.pathname === "/settings";
+    $("intro").hidden = settingsPage;
+    $("settingsPage").hidden = !settingsPage;
+    $("importPage").hidden = settingsPage;
+    if (settingsPage) {
+      document.title = "Connection settings · Hangar";
+      $("switchPage").textContent = "← Import";
+      $("switchPage").href = "/";
+    }
+    let saved = null;
+    function updateForm() {
+      const shared = $("shared").checked;
+      $("redFields").hidden = shared;
+      $("mainLabel").textContent = shared
+        ? "Shared API key"
+        : "Civitai.com API key";
+      for (const k of ["main", "red"]) {
+        const configured =
+          saved[k] && !(k === "red" && saved.shared && !shared);
+        $(k + "Remove").hidden = !configured;
+        $(k + "Key").placeholder = configured
+          ? "Saved securely on server · enter to replace"
+          : "Paste API key";
+        $(k + "Key").disabled = $(k + "Clear").checked;
+        $(k + "Result").textContent = saved[k] ? "Key saved" : "No key saved";
+        $(k + "Result").classList.remove("warning");
+      }
+      $("feedback").textContent = "";
+    }
+    function initForm(config) {
+      saved = config;
+      $("shared").checked = config.shared;
+      for (const k of ["main", "red"]) {
+        $(k + "Key").value = "";
+        $(k + "Clear").checked = false;
+      }
+      $("fields").disabled = false;
+      updateForm();
+    }
+    $("fields").oninput = updateForm;
+    async function submitSettings(save) {
+      const shared = $("shared").checked;
+      if (
+        save &&
+        shared &&
+        !saved.shared &&
+        saved.red &&
+        !confirm(
+          "Replace the separate Red key with the main site configuration?",
+        )
+      )
+        return;
+      $("fields").disabled = true;
+      $("feedback").textContent = "Checking both APIs…";
+      try {
+        const res = await api("settings/" + (save ? "save" : "test"), {
+          shared,
+          main: $("mainKey").value,
+          red: shared ? "" : $("redKey").value,
+          clear_main: $("mainClear").checked,
+          clear_red: $("redClear").checked,
+        });
+        if (!res) return;
+        if (res.saved) initForm(res.settings);
+        for (const [site, status] of Object.entries(res.results)) {
+          $(site + "Result").textContent = status;
+          $(site + "Result").classList.toggle(
+            "warning",
+            !["Authenticated", "Public access"].includes(status),
+          );
+        }
+        $("feedback").textContent = res.saved
+          ? "Settings saved. New requests use these keys."
+          : save
+            ? "No changes saved. Check the site results below or use separate keys."
+            : "Test complete. No changes saved.";
+      } catch (e) {
+        $("feedback").textContent = e.message;
+      } finally {
+        $("fields").disabled = false;
+      }
+    }
+    $("test").onclick = () => submitSettings(false);
+    $("save").onclick = () => submitSettings(true);
+    window.addEventListener("pagehide", () => {
+      $("mainKey").value = "";
+      $("redKey").value = "";
+    });
+    let jobs = [],
+      tab = "all",
+      models = [],
+      last = "";
+    const esc = (s) =>
+      String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+    const size = (k) =>
+      k >= 1048576
+        ? (k / 1048576).toFixed(2) + " GiB"
+        : k >= 1024
+          ? (k / 1024).toFixed(1) + " MiB"
+          : Math.ceil(k) + " KiB";
+    async function api(path, body) {
+      const r = await fetch(
+        "/api/" + path,
+        body
+          ? {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            }
+          : {},
+      );
+      if (r.status === 401) {
+        $("mainKey").value = "";
+        $("redKey").value = "";
+        saved = null;
+        $("login").hidden = false;
+        $("workspace").hidden = true;
+        return null;
+      }
+      if (!r.headers.get("content-type")?.includes("json"))
+        throw Error("Service unavailable. Please retry.");
+      const result = await r.json();
+      if (!r.ok) throw Error(result.error || "Request failed");
+      return result;
+    }
+    function render() {
+      const list = jobs.filter(
+        (j) =>
+          tab === "all" ||
+          (tab === "done" ? j.status === "done" : j.status !== "done"),
+      );
+      const content =
+        list
+          .map(
+            (j) =>
+              `<div class="job"><div class="grow"><strong>${esc(j.name)}</strong><br><small>${esc([j.source?.slice(8), j.architecture, j.classification].filter(Boolean).join(" · "))}</small><br><small>#${j.mid} / ${j.vid} · ${esc(j.detail)}</small></div><span class="badge ${j.status}">${j.status === "done" ? "Archived" : j.status}</span>${j.status === "done" ? `<a href="{{ public_url }}/${esc(j.repo)}/tree/civitai-${j.vid}" target="_blank" rel="noopener">View files ↗</a>` : j.status === "failed" ? `<button data-retry="${j.id}">Retry</button>${j.images ? `<button class="quiet" data-noimg="${j.id}">Retry without images</button>` : ""}` : ""}</div>`,
+          )
+          .join("") || '<p class="empty">No imports here yet.</p>';
+      if (content !== last) {
+        $("jobs").innerHTML = content;
+        last = content;
+      }
+    }
+    async function refresh() {
+      try {
+        const result = await api("jobs");
+        if (!result) return;
+        $("login").hidden = true;
+        $("workspace").hidden = false;
+        if (settingsPage) {
+          if (!saved) initForm(result.settings);
+          return;
+        }
+        jobs = result.jobs;
+        render();
+        $("status").textContent =
+
+          (result.settings.main || result.settings.red
+            ? "Civitai key configured"
+            : "Public Civitai access") +
+          " · " +
+          jobs.filter((j) => j.status === "done").length +
+          " versions archived";
+      } catch (e) {
+        $("status").textContent = e.message;
+      }
+    }
+    document.querySelectorAll("nav button").forEach(
+      (b) =>
+        (b.onclick = () => {
+          tab = b.dataset.tab;
+          document.querySelector("nav .active").classList.remove("active");
+          b.classList.add("active");
+          render();
+        }),
+    );
+    function total() {
+      const selected = [...document.querySelectorAll(".version input:checked")];
+      $("start").disabled = !selected.length;
+      $("start").textContent =
+        "Import " +
+        selected.length +
+        " · " +
+        size(selected.reduce((n, c) => n + Number(c.dataset.size), 0));
+    }
+    $("lookup").onclick = async () => {
+      $("error").textContent = "";
+      $("actions").hidden = true;
+      $("review").replaceChildren();
+      models = [];
+      const lines = [
+        ...new Set($("source").value.trim().split(/\s+/).filter(Boolean)),
+      ];
+      if (!lines.length || lines.length > 20) {
+        $("error").textContent = "Enter 1–20 URLs or IDs.";
+        return;
+      }
+      $("lookup").disabled = true;
+      try {
+        for (const value of lines) {
+          $("lookup").textContent =
+            "Looking up " + (models.length + 1) + " of " + lines.length + "…";
+          const m = await api("inspect", { value });
+          if (!m) return;
+          models.push(m);
+          const section = document.createElement("section");
+          section.innerHTML =
+            `<div class="row"><div class="grow"><h2>${esc(m.name)}</h2><small>${esc(m.source.slice(8))} · ${esc(m.kind)} · ${esc(m.creator)} · #${m.id}</small></div><button class="quiet">Select all</button></div>` +
+            m.versions
+              .map((v, i) => {
+                const prior = jobs.find((j) => j.vid === v.id),
+                  kb = v.files.reduce((a, f) => a + Number(f.size), 0);
+                return `<label class="version row"><input type="checkbox" data-model="${m.id}" data-source="${esc(m.source)}" value="${v.id}" data-size="${kb}" ${prior || !v.files.length ? "disabled" : (m.selected ? m.selected === v.id : i === 0) ? "checked" : ""}><div class="grow"><strong>${esc(v.name)}</strong> · ${esc(v.base)}<br><small>${esc(v.date)} · ${v.images} previews · ${esc(v.files.map((f) => f.name + " · " + f.artifact + " → " + (f.comfyFolder ? f.comfyFolder + "/" : "review manually")).join(", ") || "No supported weights")}</small></div><span>${prior ? esc(prior.status) : size(kb)}</span></label>`;
+              })
+              .join("") +
+            `<details><summary>Source permissions</summary>${esc(JSON.stringify(m.license))} · <a href="${esc(m.source)}/models/${m.id}" target="_blank" rel="noreferrer">Original page ↗</a></details>`;
+          section.querySelector("button").onclick = (e) => {
+            const boxes = [...section.querySelectorAll("input:enabled")],
+              check = boxes.some((c) => !c.checked);
+            boxes.forEach((c) => (c.checked = check));
+            e.target.textContent = check ? "Clear all" : "Select all";
+            total();
+          };
+          $("review").append(section);
+        }
+      } catch (e) {
+        $("error").textContent = e.message;
+      } finally {
+        $("lookup").disabled = false;
+        $("lookup").textContent = "Review versions →";
+        $("actions").hidden = !models.length;
+        total();
+      }
+    };
+    $("review").onchange = total;
+    $("start").onclick = async () => {
+      $("start").disabled = true;
+      $("error").textContent = "";
+      try {
+        for (const { id: mid, source } of models) {
+          const ids = [
+            ...new Set(
+              [
+                ...document.querySelectorAll(
+                  'input[data-model="' +
+                    mid +
+                    '"][data-source="' +
+                    source +
+                    '"]:checked',
+                ),
+              ].map((c) => Number(c.value)),
+            ),
+          ];
+          if (ids.length)
+            await api("queue", {
+              mid,
+              source,
+              ids,
+              images: $("images").checked,
+            });
+        }
+        $("review").replaceChildren();
+        $("actions").hidden = true;
+        $("source").value = "";
+        document.querySelector("nav button").click();
+      } catch (e) {
+        $("error").textContent = e.message;
+      } finally {
+        await refresh();
+        total();
+      }
+    };
+    $("jobs").onclick = async (e) => {
+      const d = e.target.dataset,
+        id = Number(d.retry || d.noimg);
+      if (!id) return;
+      try {
+        await api("retry", {
+          id,
+          images: !!d.retry && !!jobs.find((j) => j.id === id).images,
+        });
+        await refresh();
+      } catch (e) {
+        $("error").textContent = e.message;
+      }
+    };
+    refresh();
+    window.addEventListener("focus", refresh);
+    setInterval(() => {
+      if (!document.hidden) refresh();
+    }, 4000);
+  </script>
+</html>

@@ -1,0 +1,26 @@
+services:
+  importer:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-18081}:8080"
+    environment:
+      HANGAR: ${HANGAR:?Set the Hangar URL in .env}
+      HANGAR_PUBLIC_URL: ${HANGAR_PUBLIC_URL:-}
+      HANGAR_NAMESPACE: ${HANGAR_NAMESPACE:?Set your namespace in .env}
+      HANGAR_TOKEN: ${HANGAR_TOKEN:?Set a Hangar write token in .env}
+      IMPORTER_PASSWORD: ${IMPORTER_PASSWORD:?Set an importer password in .env}
+      ORIGIN: ${ORIGIN:-http://localhost:18081}
+    volumes:
+      - state:/state
+      - stage:/stage
+      - keys:/run/civitai-keys
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+volumes:
+  state:
+  stage:
+  keys:

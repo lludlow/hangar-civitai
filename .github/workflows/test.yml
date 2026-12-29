@@ -1,0 +1,13 @@
+name: Container tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -t importer:test .
+      - run: docker run --rm importer:test python -m unittest -v

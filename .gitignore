@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv/
+.ruff_cache/
+__pycache__/
+*.pyc
+*.db*
+*.log
+state/
+stage/
+secrets/
+DEBUG.md
+.DS_Store
+._*
+compose.override.yaml
