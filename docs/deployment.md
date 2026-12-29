@@ -1,6 +1,16 @@
 # Deployment and operations
 
-The importer uses Hangar's Hugging Face-compatible API. It needs no Docker socket, privileged mode, host GPU or shared model directory. Run one worker container per state volume. Build the image locally on a Linux container runtime, including Docker Desktop in Linux container mode.
+The importer uses Hangar's Hugging Face-compatible API. It needs no Docker socket, privileged mode, host GPU or shared model directory. Run one worker container per state volume. Use a Linux container runtime, including Docker Desktop in Linux container mode.
+
+## Image selection
+
+The [GitHub Actions workflow](../.github/workflows/test.yml) tests Linux AMD64 and ARM64 before publishing to `ghcr.io/lludlow/hangar-civitai`. Pull requests only run tests.
+
+- `latest` follows successful builds of `main`.
+- `sha-<full Git commit SHA>` identifies a published commit.
+- Git tags beginning with `v` publish the same image tag without moving `latest`.
+
+To pin a build, set `IMPORTER_IMAGE` in `.env` to a full image reference, such as `ghcr.io/lludlow/hangar-civitai@sha256:<index-digest>`. For a local build from the checkout, set `IMPORTER_IMAGE=hangar-civitai:local` and run `docker compose up -d --build --pull never`.
 
 ## Configuration
 
@@ -38,7 +48,7 @@ networks:
 Create a private `.env` file containing the five quick-start values. Run from the repository root. Docker's env-file parser does not perform Compose interpolation. Use literal unquoted values.
 
 ```sh
-docker build -t hangar-civitai:local .
+docker pull ghcr.io/lludlow/hangar-civitai:latest
 docker run -d --name hangar-civitai --restart unless-stopped \
   --env-file .env -p 127.0.0.1:18081:8080 \
   --read-only --tmpfs /tmp:size=256m --cap-drop ALL \
@@ -46,7 +56,7 @@ docker run -d --name hangar-civitai --restart unless-stopped \
   -v hangar-civitai-state:/state \
   -v hangar-civitai-stage:/stage \
   -v hangar-civitai-keys:/run/civitai-keys \
-  hangar-civitai:local
+  ghcr.io/lludlow/hangar-civitai:latest
 ```
 
 ## Secrets and storage
@@ -76,7 +86,8 @@ The shared-key setting sends one credential to both APIs. For different permissi
 
 ```sh
 git pull --ff-only
-docker compose up -d --build
+docker compose pull importer
+docker compose up -d --no-build
 docker compose logs --tail 50 importer
 ```
 

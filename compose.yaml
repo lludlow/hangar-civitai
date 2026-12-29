@@ -1,5 +1,6 @@
 services:
   importer:
+    image: ${IMPORTER_IMAGE:-ghcr.io/lludlow/hangar-civitai:latest}
     build: .
     restart: unless-stopped
     ports:

@@ -4,6 +4,16 @@ Archive [Civitai](https://civitai.com) models in your own [Hangar](https://githu
 
 Runs as a single Docker container alongside an existing Hangar server. No Unraid, GPU, ComfyUI installation or direct access to Hangar storage required.
 
+## Docker image
+
+[GitHub Container Registry](https://github.com/lludlow/hangar-civitai/pkgs/container/hangar-civitai) hosts a multi-platform image for Linux AMD64 and ARM64. Docker selects the matching architecture.
+
+```sh
+docker pull ghcr.io/lludlow/hangar-civitai:latest
+```
+
+Compose uses this image by default. For a local build, see [deployment options](docs/deployment.md#image-selection).
+
 ## What gets archived
 
 One repository per model. Each imported version has a `civitai-<version-id>` tag. The latest imported release by publication date stays on `main`. Importing an older release later uses a separate branch.
@@ -52,7 +62,7 @@ ORIGIN=http://localhost:18081
 
 ```sh
 docker compose config -q
-docker compose up -d --build
+docker compose up -d
 docker compose ps
 ```
 
